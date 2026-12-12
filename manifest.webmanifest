@@ -1,0 +1,10 @@
+{
+  "name": "JARVIS Mobile Assistant",
+  "short_name": "JARVIS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "description": "JARVIS mobile AI assistant prototype",
+  "icons": []
+}
