@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071522"><title>JARVIS Microphone Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,#123e55,#07111d 65%);color:#eef7ff;font:16px -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center;padding:22px}.card{width:min(100%,480px);background:#0c1b2acc;border:1px solid #2b6178;border-radius:24px;padding:26px;box-shadow:0 20px 70px #0008}h1{letter-spacing:5px;font-size:24px;margin:0 0 8px}p{color:#b9cbd7;line-height:1.55}.status{padding:14px;border-radius:14px;background:#102b3b;margin:20px 0;min-height:52px}.buttons{display:grid;gap:12px}button{border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:700;background:#1b9bb6;color:white}button:disabled{opacity:.4}button.secondary{background:#244052}audio{width:100%;margin-top:18px}small{color:#9fb5c3;display:block;margin-top:16px}
+</style></head>
+<body><main class="card"><h1>J.A.R.V.I.S</h1><p>Microphone diagnostic for iPhone Safari</p><div class="status" id="status">စမ်းသပ်ရန် Start Recording ကိုနှိပ်ပါ။</div><div class="buttons"><button id="start">Start Recording</button><button id="stop" class="secondary" disabled>Stop Recording</button></div><audio id="player" controls hidden></audio><small>ဤစာမျက်နှာသည် အသံကို ဖုန်းထဲတွင်သာ ယာယီဖမ်းယူပြီး Server သို့ မပို့ပါ။ စမ်းသပ်ပြီး Stop ကိုနှိပ်ပါ။</small></main>
+<script>
+const statusEl=document.getElementById('status'), startBtn=document.getElementById('start'), stopBtn=document.getElementById('stop'), player=document.getElementById('player');
+let stream=null, recorder=null, chunks=[];
+function say(s){statusEl.textContent=s}
+startBtn.addEventListener('click',async()=>{
+ try{
+  if(!window.isSecureContext){say('HTTPS မဟုတ်သောကြောင့် Microphone မရနိုင်ပါ။');return;}
+  if(!navigator.mediaDevices?.getUserMedia){say('ဤ Browser တွင် getUserMedia မရနိုင်ပါ။ iOS Safari ကို အသုံးပြုပါ။');return;}
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];
+  const options={};
+  if(window.MediaRecorder && MediaRecorder.isTypeSupported('audio/mp4')) options.mimeType='audio/mp4';
+  else if(window.MediaRecorder && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) options.mimeType='audio/webm;codecs=opus';
+  if(!window.MediaRecorder){say('Microphone ခွင့်ပြုချက်ရပါပြီ။ သို့သော် ဤ Safari တွင် MediaRecorder မရနိုင်ပါ။');stream.getTracks().forEach(t=>t.stop());return;}
+  recorder=new MediaRecorder(stream,options);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/mp4'});player.src=URL.createObjectURL(blob);player.hidden=false;say('အောင်မြင်ပါပြီ။ အသံဖမ်းပြီးပါပြီ။ Play ကိုနှိပ်ပြီး ပြန်နားထောင်နိုင်ပါတယ်။');stream.getTracks().forEach(t=>t.stop());startBtn.disabled=false;stopBtn.disabled=true;};
+  recorder.start();say('အသံဖမ်းနေပါပြီ။ ၃–၅ စက္ကန့် စကားပြောပြီး Stop Recording ကိုနှိပ်ပါ။');startBtn.disabled=true;stopBtn.disabled=false;
+ }catch(e){say('Microphone မရပါ: '+(e.name||'Error')+' — '+(e.message||'Safari Settings ထဲက Microphone Allow ကိုစစ်ပါ။'));if(stream)stream.getTracks().forEach(t=>t.stop());startBtn.disabled=false;stopBtn.disabled=true;}
+});
+stopBtn.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();});
+</script></body></html>
